@@ -1,50 +1,198 @@
-# End-To-End-Data-Analytics-Project-Czechoslovakia Banking Financial Data Analysis
-This project is on the datasets manually created by me over a period of so many weeks which covers 1M records generated on a random basis involving 8 tables. A must project to showcase in your resume. Just Try It out.
+# 🏦 Czechoslovakia Bank — End-to-End Financial Data Analytics
 
-# Introduction : 
+> A production-grade data analytics pipeline analyzing **1M+ banking transactions** across **14 banks** over **5 years** (2017–2022), leveraging **AWS S3 → Snowflake → Power BI** for automated ingestion, transformation, and executive-level reporting. The dataset was sourced from the **Kaggle community**, covering 8 tables with rich financial and demographic data.
 
-The Czechoslovakia Bank has provided a dataset containing information about its financial activities for the past 5 years. The dataset consists of the following tables:
+---
 
-1. Account: This table contains information about the accounts held by the bank's clients. It includes the account ID, the date the account was opened,
-the associated client ID, and the account type.
+## 📌 Project Highlights
 
-2. Card: This table contains information about the card issued by the bank. It includes the card ID, the date the card was issued, and the card type.
+| Metric | Value |
+|--------|-------|
+| **Total Records** | ~1,000,000+ transactions |
+| **Tables** | 8 relational tables |
+| **Time Span** | 2017 – 2022 (5 Years) |
+| **Banks Analyzed** | 14 (Air Bank, DBS, Fio, J&T, Raiffeisen, etc.) |
+| **Pipeline** | AWS S3 → Snowpipe → Snowflake → Power BI |
+| **Automation** | Stored Procedures + Snowflake Tasks |
 
-3. Client: This table contains information about the bank's clients. It includes the client ID, the client's birthdate, gender, and the district where the client
-lives.
+---
 
-4. Disposition: This table contains information about the relationship between clients and their accounts. It includes the disposition ID, the client ID
-associated with the disposition, and the type of disposition (e.g., owner,authorized person, etc.).
+## 🏗️ Architecture
 
-5. District: This table contains information about the various districts in Czechoslovakia. It includes the district ID, the name of the district, and
-various demographic and economic indicators for the district.
+```
+┌─────────────┐     ┌──────────────┐     ┌──────────────────┐     ┌─────────────┐
+│  CSV Files   │────▶│   AWS S3     │────▶│   Snowflake      │────▶│  Power BI   │
+│  (Raw Data)  │     │  (Storage)   │     │  (Warehouse)     │     │ (Dashboard) │
+└─────────────┘     └──────────────┘     └──────────────────┘     └─────────────┘
+                          │                      │
+                     IAM Policies          ┌─────┴──────┐
+                     S3 Bucket Policy      │ Snowpipe   │  ← Auto-ingest from S3
+                                           │ Stored     │  ← Automated KPI refresh
+                                           │ Procedures │
+                                           │ Tasks      │  ← Scheduled execution
+                                           └────────────┘
+```
 
-6. Loan: This table contains information about the loans issued by the bank. It includes the loan ID, the date the loan was issued, the account ID associated with the loan, the amount of the loan.
+---
 
-7. Order: This table contains information about the orders issued by the bank's clients. It includes the order ID, the account ID associated with the order, the
-date the order was issued, and a description of the order.
+## 📊 Database Schema (8 Tables)
 
-8. Transaction: This table contains information about the transactions made by the bank's clients. It includes the transaction ID, the account ID associated with the transaction, the transaction date, the type of transaction, and the transaction amount.
+```
+DISTRICT ──┬──▶ ACCOUNT ──┬──▶ TRANSACTIONS (1M+ rows)
+            │              ├──▶ ORDER_LIST
+CLIENT ────┘              ├──▶ LOAN
+    │                     │
+    └──▶ DISPOSITION ──▶ CARD
+```
 
-# Ad-hoc Data Analysis : 
+| Table | Description | Key Fields |
+|-------|-------------|------------|
+| **District** | 77 districts with demographics | avg salary, crime rates, urban ratio |
+| **Account** | Bank accounts with types | account type (Savings/NRI/Current) |
+| **Transactions** | 1M+ records across 6 years | credit/debit, balance, bank, purpose |
+| **Client** | Customer demographics | gender, age, district |
+| **Loan** | Loan portfolio data | amount, duration, status |
+| **Card** | Card issuance records | Silver/Gold/Diamond types |
+| **Disposition** | Client-Account relationships | Owner/Authorized person |
+| **Order** | Standing orders | bank transfers, amounts |
 
-The Czechoslovakia Bank wants to analyse its financial data to gain insights and make informed decisions. The bank needs to identify trends, patterns, and potential risks in its financial operations. They also want to explore the possibility of introducing new financial products or services based on their analysis.
+---
 
-The bank has identified the following questions as important for their analysis:
-1. What is the demographic profile of the bank's clients and how does it vary across
-districts?
-2. How the banks have performed over the years. Give their detailed analysis year &
-month-wise.
-3. What are the most common types of accounts and how do they differ in terms of usage
-and profitability?
-4. Which types of cards are most frequently used by the bank's clients and what is the
-overall profitability of the credit card business?
-5. What are the major expenses of the bank and how can they be reduced to improve
-profitability?
-6. What is the bank’s loan portfolio and how does it vary across different purposes and
-client segments?
-7. How can the bank improve its customer service and satisfaction levels?
-8. Can the bank introduce new financial products or services to attract more customers and
-increase profitability?
+## 🔧 Technology Stack
 
-The objective of this analysis is to provide the Czechoslovakia Bank with actionable insights that can help them make informed decisions about their financial operations. The analysis will involve data cleaning, exploratory data analysis, and predictive modelling to identify patterns and trends in the data.
+| Layer | Technology |
+|-------|-----------|
+| **Cloud Storage** | AWS S3 with IAM Role-based access |
+| **Data Warehouse** | Snowflake (Compute Warehouse) |
+| **Data Ingestion** | Snowpipe (Event-driven auto-ingest) |
+| **Automation** | Snowflake Stored Procedures + Tasks |
+| **Visualization** | Power BI Desktop + Power BI Service |
+| **Database Design** | MySQL Workbench (ERD) |
+| **Query Language** | SQL |
+
+---
+
+## 🚀 Key Features
+
+### 1. Continuous Data Loading Pipeline
+- **AWS S3 Integration** — IAM role (`bankrole`) with scoped S3 permissions for secure data access
+- **Snowpipe** — 8 auto-ingest pipes monitoring S3 subfolders, automatically loading new CSV files
+- **Event-Driven** — S3 event notifications trigger SQS → Snowpipe for real-time ingestion
+
+### 2. Data Transformation & KPI Engine
+- **Demographic KPIs** — Male/Female ratio, average age, district-level profiling
+- **Banking KPIs** — Total accounts, transaction counts, deposit/withdrawal percentages, average balance, TPA (Transactions Per Account)
+- **Loan Analysis** — Portfolio breakdown by status (Running, Finished, In Debt, Not Paying)
+- **Temporal Analysis** — Year-over-year and month-over-month bank performance trends
+
+### 3. Automated Stored Procedures + Tasks
+- `CREAT_OR_REPLACE_ACC_LATEST()` — Refreshes latest transaction balances per account/month
+- `CREATE_OR_REPLACE_BANKINGKPI()` — Rebuilds KPI aggregation table
+- **Snowflake Tasks** — Scheduled execution (1–2 min intervals) for near-real-time KPI updates
+
+### 4. Power BI Dashboard
+Interactive dashboard with 6 key visualizations:
+- 📈 **Bank Performance Over the Years** — Multi-bank stacked bar chart (2017–2022)
+- 📊 **Account Holder Distribution** — Growth trends by bank with line charts
+- 🍩 **Card Type Distribution** — Silver (93%) / Gold (5%) / Diamond (2%) breakdown
+- 🥧 **Account Type Split** — Savings (34%) / NRI (34%) / Current accounts
+- 👥 **Gender Distribution** — Male (52%) vs Female (48%) account holders
+- 💰 **Loan Amount by Status** — Running contracts dominate the portfolio
+
+---
+
+## 📁 Project Structure
+
+```
+📂 End-To-End-Data-Analytics-Project_Banking
+├── 📂 Datasets_Raw/              # Original CSV data files
+│   ├── account.csv, card.csv, client.csv, disp.csv
+│   ├── district.csv, loan.csv, order.csv
+│   └── trnx_16.csv ... trnx_21_NEW.csv    # Yearly transaction files
+│
+├── 📂 Datasets_Cleaned/          # Transformed & cleaned datasets
+│
+├── 📂 SQL_SCRIPT/
+│   ├── SQL_SCRIPT (1).sql        # DDL — Table creation with foreign keys
+│   ├── cont_data_load.sql        # Snowpipe setup & S3 integration
+│   └── CZEC_BANK_DATA_TRANSFORMATION (1).sql  # Data cleaning & KPI queries
+│
+├── 📂 AUTOMATING_STORED_PROCEDURE_THROUGH_TASKS/
+│   ├── automation_query.sql      # Stored procedures + Task scheduling
+│   └── TASK_CREATION_SCRIPT.sql  # Task creation examples & CRON scheduling
+│
+├── 📂 Diagram/
+│   ├── Banking_KPI_PBI.png       # Power BI Dashboard screenshot
+│   ├── CZEC_BANK_MODELLING_PBI.png  # Data model relationships
+│   ├── SNOWFLAKE_DATA_TABLES_UPLOAD.png
+│   ├── SNOWFLAKE_PBI_CONNECTION.png
+│   └── ER.pdf                    # Entity Relationship Diagram
+│
+├── DASHBOARD_PBI.pdf             # Exported dashboard report
+├── Problem_statement.pdf         # Business requirements document
+├── Data Munupulation_cleaning.docx.pdf  # Data cleaning documentation
+├── Snowflake_continuous_data_loading.docx  # Snowflake pipeline guide
+└── czec_bank_json_policies.txt   # AWS S3 IAM Policy (JSON)
+```
+
+---
+
+## 📸 Screenshots
+
+### Power BI Dashboard
+![Banking KPI Dashboard](Diagram/Banking_KPI_PBI.png)
+
+### Data Model (Power BI)
+![Data Model](Diagram/CZEC_BANK_MODELLING_PBI.png)
+
+### Snowflake Data Tables
+![Snowflake Tables](Diagram/SNOWFLAKE_DATA_TABLES_UPLOAD.png)
+
+### Published to Power BI Service
+![PBI Service](Diagram/BANKING_KPI_PUBLISH_PBI_SERVICE.png)
+
+---
+
+## 📋 Business Questions Answered
+
+1. **Demographic Profiling** — Client distribution by district, age, and gender with average salary correlation
+2. **Bank Performance** — Year-over-year & month-wise performance trends across 14 banks
+3. **Account Analysis** — Usage patterns across Savings, NRI, and Current accounts
+4. **Card Profitability** — Silver/Gold/Diamond card distribution and usage analysis
+5. **Expense Optimization** — Major expense categories and reduction opportunities
+6. **Loan Portfolio** — Breakdown by status, purpose, and client segments
+7. **Customer Satisfaction** — Service improvement recommendations based on transaction patterns
+8. **New Product Opportunities** — Data-driven suggestions for new financial products
+
+---
+
+## 🛠️ Setup & Reproduction
+
+### Prerequisites
+- Snowflake Account (with `COMPUTE_WH` warehouse)
+- AWS Account (S3 bucket: `czechbankdata`)
+- Power BI Desktop
+- MySQL Workbench (for ERD viewing)
+
+### Steps
+1. **Create S3 Bucket** — Upload raw CSVs to `s3://czechbankdata/` with subfolder structure
+2. **Configure IAM** — Create role `bankrole` with the policy from `czec_bank_json_policies.txt`
+3. **Run Schema DDL** — Execute `SQL_SCRIPT/SQL_SCRIPT (1).sql` in Snowflake
+4. **Setup Snowpipe** — Execute `SQL_SCRIPT/cont_data_load.sql` to create pipes
+5. **Data Transformation** — Run `SQL_SCRIPT/CZEC_BANK_DATA_TRANSFORMATION (1).sql`
+6. **Automate** — Deploy stored procedures & tasks from `AUTOMATING_STORED_PROCEDURE_THROUGH_TASKS/`
+7. **Connect Power BI** — Use Snowflake connector to load transformed tables
+8. **Build Dashboard** — Create visualizations using the KPI tables
+
+---
+
+## 👤 Author
+
+**Ankur Das**
+- 🔗 GitHub: ankur911gt
+
+---
+
+## 📝 License
+
+This project is open source and available for educational and portfolio purposes.

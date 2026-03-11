@@ -1,0 +1,29 @@
+# Large dataset files (GitHub has 100MB file limit)
+Datasets_Raw/trnx_*.csv
+Datasets_Cleaned/trnx_*.csv
+
+# Keep smaller reference datasets
+!Datasets_Raw/account.csv
+!Datasets_Raw/card.csv
+!Datasets_Raw/client.csv
+!Datasets_Raw/disp.csv
+!Datasets_Raw/district.csv
+!Datasets_Raw/loan.csv
+!Datasets_Raw/order.csv
+
+# OS files
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Temp files
+*.tmp
+*.bak
+test
